@@ -111,8 +111,9 @@ module NanoCPU
     end
   endgenerate
 
-  assign addReg   = IR[1:0]; // Atividade 1 - banco de registradores: mux ausente (IR[1:0] em LD, senão IR[9:8])
-  assign muxRegIn = dataR;   // Atividade 1 - banco de registradores: mux ausente (dataR em LD, senão outalu)
+  // DONE: ATIVIDADE 1 (FASSINA)
+  assign addReg   = EA == LD ? IR[1:0] : IR[9:8]; // Atividade 1 - banco de registradores: mux ausente (IR[1:0] em LD, senão IR[9:8])
+  assign muxRegIn = EA == LD ? dataR : outalu;   // Atividade 1 - banco de registradores: mux ausente (dataR em LD, senão outalu)
 
   assign RS1 = reg_bank[IR[5:4]];  // reg bank output multiplexers
   assign RS2 = reg_bank[IR[1:0]];
@@ -122,6 +123,10 @@ module NanoCPU
     case (inst)
       iWRITE, iWRITE_IND: outalu = RS2;  // data to be written is the second register
       // Atividade 3 - ULA: completar as operações XOR, SUB e LESS
+      // DONE: ATIVIDADE 3 (FASSINA)
+      iXOR: outalu = RS1 ^ RS2;
+      iSUB: outalu = RS1 - RS2;
+      iLESS: outalu = RS1 < RS2 ? 'h0001 : 'h0000;
       // Atividade 7 - INC e DEC: incluir as operações de incremento e decremento
       default: outalu = RS1 + RS2;
     endcase
@@ -163,10 +168,14 @@ module NanoCPU
         FETCH: EA <= EXEC;
         EXEC:
         case (inst)
-          iEND:             EA <= fim;
-          iREAD, iREAD_IND: EA <= LD;
+          iEND:               EA <= fim;
+          iREAD, iREAD_IND:   EA <= LD;
           // Atividade 2 - máquina de estados: iWRITE/iWRITE_IND, iJMP e iBRANCH
-          default:          EA <= ALU;
+          // DONE: ATIVIDADE 2 (FASSINA)
+          iWRITE, iWRITE_IND: EA <= WRITE;
+          iJMP:               EA <= JMP;
+          iBRANCH:            EA <= BRANCH;
+          default:            EA <= ALU;
         endcase
         fim: EA <= fim;
         default: EA <= FETCH;
