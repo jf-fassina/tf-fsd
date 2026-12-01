@@ -21,7 +21,9 @@ package nanoCPU_pkg;
     iADD       = 4'h6,
     iLESS      = 4'h7,
     // Atividade 7 - INC e DEC: incluir as instruções (opcodes 8 e 9)
-    iREAD_IND  = 4'hA,
+    iINC       = 4'h8, // Feito já (Escrito por CRISTOPHER)
+    iDEC       = 4'h9,
+    iREAD_IND  = 4'hA,//Isso é 10 cristopher... (Escrito por CRISTOPHER)
     iWRITE_IND = 4'hB,
     iEND       = 4'hF
   } instType;
@@ -95,7 +97,7 @@ module NanoCPU
   assign address = (EA==FETCH)  ? PC :
                     (inst==iREAD_IND || inst==iWRITE_IND) ? RS1[7:0] : IR[11:4];
   assign ce = 1'b1;
-  assign we = 1'b0;  // Atividade 5 - escrita na memória: we ativo no estado WRITE
+  assign we = (EA == WRITE);  // Atividade 5 - escrita na memória: we ativo no estado WRITE (DONE CRISTOPHER)
 
   // register bank - 4 general purpose registers
   generate
@@ -112,7 +114,7 @@ module NanoCPU
   endgenerate
 
   // DONE: ATIVIDADE 1 (FASSINA)
-  assign addReg   = EA == LD ? IR[1:0] : IR[9:8]; // Atividade 1 - banco de registradores: mux ausente (IR[1:0] em LD, senão IR[9:8])
+  assign addReg   ser feita obrigatoriam = EA == LD ? IR[1:0] : IR[9:8]; // Atividade 1 - banco de registradores: mux ausente (IR[1:0] em LD, senão IR[9:8])
   assign muxRegIn = EA == LD ? dataR : outalu;   // Atividade 1 - banco de registradores: mux ausente (dataR em LD, senão outalu)
 
   assign RS1 = reg_bank[IR[5:4]];  // reg bank output multiplexers
@@ -128,6 +130,8 @@ module NanoCPU
       iSUB: outalu = RS1 - RS2;
       iLESS: outalu = RS1 < RS2 ? 'h0001 : 'h0000;
       // Atividade 7 - INC e DEC: incluir as operações de incremento e decremento
+      iINC: outalu = RS1 + 1; 
+      iDEC: outalu = RS1 - 1;
       default: outalu = RS1 + RS2;
     endcase
   end
@@ -148,7 +152,12 @@ module NanoCPU
       .Q  (PC)
   );
 
-  assign  muxPC = PC + 1;    // Atividade 6 - saltos: IR[11:4] se (EA == JMP) ou (EA == BRANCH && RS2[0])
+      // Atividade 6 - saltos: IR[11:4] se (EA == JMP) ou (EA == BRANCH && RS2[0]) | DONE (CRISTOPHER) 
+
+  //Desvia caso a EA == JMP || (EA == BRANCH && RS2[0] == 4'h1)
+
+  //assign  muxPC = PC + 1;
+  assign muxPC = (EA == JMP) ? IR[11:4] : (EA == BRANCH && RS2[0] == 4'h1) ? IR[11:4] : PC + 1;
 
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
   // control block  - manages the execution of instructions
