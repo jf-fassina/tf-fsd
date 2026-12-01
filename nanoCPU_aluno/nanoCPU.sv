@@ -114,7 +114,7 @@ module NanoCPU
   endgenerate
 
   // DONE: ATIVIDADE 1 (FASSINA)
-  assign addReg   ser feita obrigatoriam = EA == LD ? IR[1:0] : IR[9:8]; // Atividade 1 - banco de registradores: mux ausente (IR[1:0] em LD, senão IR[9:8])
+  assign addReg = EA == LD ? IR[1:0] : IR[9:8]; // Atividade 1 - banco de registradores: mux ausente (IR[1:0] em LD, senão IR[9:8])
   assign muxRegIn = EA == LD ? dataR : outalu;   // Atividade 1 - banco de registradores: mux ausente (dataR em LD, senão outalu)
 
   assign RS1 = reg_bank[IR[5:4]];  // reg bank output multiplexers
@@ -157,7 +157,7 @@ module NanoCPU
   //Desvia caso a EA == JMP || (EA == BRANCH && RS2[0] == 4'h1)
 
   //assign  muxPC = PC + 1;
-  assign muxPC = (EA == JMP) ? IR[11:4] : (EA == BRANCH && RS2[0] == 4'h1) ? IR[11:4] : PC + 1;
+  assign muxPC = (EA == JMP) ? IR[11:4] : (EA == BRANCH && RS2[0]) ? IR[11:4] : PC + 1; //estava (EA == BRANCH && RS2[0] == 4'h1) mudei para só RS2[0] 
 
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
   // control block  - manages the execution of instructions

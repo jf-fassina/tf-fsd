@@ -31,7 +31,26 @@ module nanoCPU_TB;
       default: 'h0000
   };
 
-  initial memory = memoryB;  // program to load into the memory
+  //ATIVIDADE 8 | DONE CRISTOPHER
+
+  memory_array_t memoryH = '{
+      0: 'h4000, //XOR R0, R0, R0 (zera i)
+      1: 'h4111, //XOR R1, R1, R1 (zera a)
+      2: 'h0093, //READ R3 <= posição 09 (limite 10)
+      3: 'h6110, //ADD R1 <= R1 + R0
+      4: 'h8000, //INC R0
+      5: 'h7203, //LESS R2 <= (R0 < R3)
+      6: 'h3032, //BRANCH para o endereço 3 se R2[0] = 1
+      7: 'h10A1, //WRITE posição 0A (10) ← R1
+      8: 'hF000, //FIM
+      9: 'h000A, //dado: constante 10
+      default: 'h0000 //
+  };
+
+  // program to load into the memory
+  //initial memory = memoryB;  (versão antiga)
+
+  initial memory = memoryH;
 
   // Generate clock and reset signals
   initial begin
